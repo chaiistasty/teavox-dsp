@@ -22,3 +22,44 @@ jobs:
       - run: cmake --install build --prefix "$PWD/install"
       - run: cmake -S examples/consumer -B consumer -DCMAKE_PREFIX_PATH="$PWD/install"
       - run: cmake --build consumer && ./consumer/probe
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Build the C++ detector with WASI SDK 35
+        run: |
+          archive="$RUNNER_TEMP/wasi-sdk.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 \
+            https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/wasi-sdk-35.0-x86_64-linux.tar.gz -o "$archive"
+          echo "92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          WASI_SDK_PATH="$RUNNER_TEMP/wasi-sdk-35.0-x86_64-linux" sh examples/browser/build.sh
+      - run: node --check build-browser/app.mjs && node examples/browser/test.mjs
+      - uses: actions/upload-pages-artifact@v5.0.1
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: build-browser
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [test, browser]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

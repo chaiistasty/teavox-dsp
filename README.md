@@ -1,12 +1,16 @@
 # TeaVOX DSP
 
-[![Core tests](https://github.com/chaiistasty/teavox-dsp/actions/workflows/tests.yml/badge.svg)](https://github.com/chaiistasty/teavox-dsp/actions/workflows/tests.yml) · [Integration guide](docs/integration.md) · [Build the plug-in](plugin/README.md) · [AGPL-3.0-or-later](NOTICE)
+[![Tests](https://github.com/chaiistasty/teavox-dsp/actions/workflows/tests.yml/badge.svg)](https://github.com/chaiistasty/teavox-dsp/actions/workflows/tests.yml) · [Integration guide](docs/integration.md) · [Build the plug-in](plugin/README.md) · [AGPL-3.0-or-later](NOTICE)
 
 I built TeaVOX to process my vocals. This edition pulls the engines out of version 2 so you can build a tuner, drive MIDI from a voice or put a de-esser in an existing signal path. The C++17 libraries need only the standard library. The optional JUCE project puts nine stages together in a working plug-in.
 
 [![TeaVOX Open tracking a synthetic A3 in the pitch editor](docs/teatune.png)](plugin/README.md)
 
 ### Try the pitch detector
+
+[**Open the stereo test in your browser**](https://chaiistasty.github.io/teavox-dsp/) · [View the WebAssembly example](examples/browser)
+
+Change the routing, tone, sample rate or block size. The page runs the same C++ detector and exports its exact stereo input as a 32-bit float WAV. Try [two channels with opposite polarity](https://chaiistasty.github.io/teavox-dsp/?hz=440&rate=48000&block=127&routing=3). Summing them produces silence, yet the detector can still find A4.
 
 The example puts a 220 Hz test tone in the **right channel only**. A detector that always reads channel zero will miss the entire signal. The probe runs at 48 kHz in blocks of 127 samples with a shorter final block. No recording, audio device or account is needed.
 

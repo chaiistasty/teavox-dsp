@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try the TeaVOX C++ pitch detector on a stereo test tone, change routing and export the exact input as a WAV. Runs locally in your browser.">
+  <title>TeaVOX · Stereo pitch test</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="brand" href="https://github.com/chaiistasty/teavox-dsp">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11h20v9l-4 4H6l-4-4zm20 2h6v5l-2 2h-4M2 28h20M7 8V5l2-2V1m4 7V6l3-3V0" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+        TeaVOX<span>DSP</span>
+      </a>
+      <a href="https://github.com/chaiistasty/teavox-dsp/tree/main/examples/browser">View source</a>
+    </header>
+    <h1>Stereo pitch test</h1>
+    <p>Give TeaVOX one second of audio. Change the input and see which note the C++ detector finds. Everything runs in your browser.</p>
+    <section class="screen" aria-label="Input and detector readings">
+      <div class="scope">
+        <div class="top"><span>Stereo input</span><span>First 20 ms</span></div>
+        <figure aria-label="Left and right channel waveforms">
+          <span class="left">L</span><span class="right">R</span>
+          <svg role="img" aria-label="Waiting for samples" id="plot" viewBox="0 0 960 200" preserveAspectRatio="none">
+            <defs><pattern id="ticks" width="48" height="25" patternUnits="userSpaceOnUse"><path d="M48 0H0V25" stroke="#355344" fill="none" stroke-width="1.5"/></pattern></defs>
+            <rect width="960" height="200" fill="url(#ticks)"/>
+            <path d="M0 100H960M480 0V200" stroke="#456853" stroke-width="1.5"/>
+            <path id="left" stroke="#f0c47b" fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+            <path id="right" stroke="#bdfb91" fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </figure>
+      </div>
+      <div class="readout" aria-live="polite" aria-atomic="true">
+        <span>Detected note</span>
+        <strong id="note">—</strong>
+        <dl>
+          <div><dt>MIDI</dt><dd id="midi">—</dd></div>
+          <div><dt>Confidence</dt><dd id="confidence">—</dd></div>
+          <div><dt>Latency</dt><dd id="delay">—</dd></div>
+        </dl>
+      </div>
+    </section>
+    <form id="settings">
+      <fieldset disabled id="controls">
+        <legend class="hidden">Signal settings</legend>
+        <div class="tone">
+          <label for="hz">Test tone</label>
+          <output for="hz" id="frequency">220 Hz</output>
+          <input type="range" id="hz" min="80" max="880" value="220" step="1">
+        </div>
+        <label>Routing
+          <select id="routing">
+            <option value="0">Right only</option><option value="1">Left only</option>
+            <option value="2">Both channels</option><option value="3">Invert right</option><option value="4">Silence</option>
+          </select>
+        </label>
+        <label>Sample rate
+          <select id="rate"><option value="44100">44.1 kHz</option><option value="48000" selected>48 kHz</option><option value="96000">96 kHz</option></select>
+        </label>
+        <label>Block size
+          <select id="block"><option>64</option><option selected>127</option><option>256</option><option>512</option><option>1024</option></select>
+        </label>
+      </fieldset>
+      <p id="insight" role="status">Loading the pitch engine…</p>
+      <div class="actions">
+        <button id="save" type="button" disabled>Download input WAV</button>
+        <button id="share" type="button" disabled>Copy test link</button>
+        <button id="reset" type="reset" disabled>Reset</button>
+      </div>
+      <output id="notice" role="status"></output>
+    </form>
+    <noscript>This test needs JavaScript and WebAssembly. The C++ version runs offline.</noscript>
+    <details>
+      <summary>What do these readings mean?</summary>
+      <p>TeaVOX measures pitch with correction bypassed. It compares channels before tracking. Try “Invert right” to see a signal that cancels when summed to mono. The input WAV contains one second of stereo, 32-bit float audio.</p>
+      <p>MIDI 57 is A3. Confidence shows how well the input repeats on the detector’s internal scale. Latency is the audio delay reported by the engine. It excludes your device and browser. The last processing block can be shorter than the size you select.</p>
+      <p>These are synthetic tones. A result here says little about a noisy vocal or the performance of a live session.</p>
+    </details>
+    <footer>
+      <a href="https://github.com/chaiistasty/teavox-dsp#try-the-pitch-detector">Run the C++ example</a>
+      <a href="https://github.com/chaiistasty">Chai</a>
+      <a href="LICENSE">AGPL-3.0-or-later</a>
+      <a href="OFL.txt">Space Mono license</a>
+      <a href="wasi-notices.txt">Runtime notices</a>
+    </footer>
+  </main>
+</body>
+</html>

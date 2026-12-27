@@ -7,4 +7,6 @@ The core library uses C++17 and its standard library. TeaVOX+ source carries the
 - Non-Apple provider transport uses [libcurl](https://curl.se/docs/copyright.html). No curl binary ships here.
 - The optional integrations refer to DeepFilterNet, whisper.cpp and sherpa-onnx. Their runtimes, headers, models and voice data are external and carry their own licenses.
 
+The browser example uses [WASI SDK 35](https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-35) to build the pitch module. The page includes [runtime notices](examples/browser/wasi-notices.txt) and links to the corresponding source.
+
 This repository distributes source. It contains no commercial installer, game assets, DAW sessions, private recordings or artist audio. Product and artist names belong to their respective owners.
