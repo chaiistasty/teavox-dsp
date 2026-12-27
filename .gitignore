@@ -1,0 +1,11 @@
+build*/
+.cache/
+.DS_Store
+*.wav
+*.flp
+*.teavox
+*.vst3/
+*.component/
+*.app/
+compile_commands.json
+.env*
